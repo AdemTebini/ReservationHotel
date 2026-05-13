@@ -101,13 +101,16 @@ export class LoginComponent {
     if (this.loginForm.invalid) return;
 
     this.isLoading = true;
-    this.authService.login(this.loginForm.value.email!).subscribe({
+    const { email, password } = this.loginForm.value;
+
+    this.authService.login(email!, password ?? '').subscribe({
       next: () => {
         this.toastService.success('Access authorized. Welcome to LuxeStay.');
         this.router.navigate(['/']);
       },
       error: (err) => {
-        this.toastService.error(err.message);
+        const message = err?.error?.error || err?.message || 'Login failed.';
+        this.toastService.error(message);
         this.isLoading = false;
       }
     });
